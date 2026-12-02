@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBook - Payment</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FAF6F0;
+            color: #2C221E;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .payment-box {
+            background: #FFFDF9;
+            border: 1px solid #E6DEC8;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 10px 26px rgba(44, 34, 30, 0.08);
+        }
+        h2 {
+            margin: 0 0 8px 0;
+            color: #2C221E;
+            border-bottom: 2px solid #F3C64F;
+            padding-bottom: 6px;
+            display: inline-block;
+        }
+        .summary {
+            background: #EFE5D4;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 18px 0 24px 0;
+            border: 1px solid #E6DEC8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .summary strong {
+            color: #8C6239;
+            font-size: 18px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #FAF6F0;
+            border: 1px solid #E6DEC8;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .option:hover {
+            border-color: #8C6239;
+            background: #EFE5D4;
+        }
+        .option input[type="radio"] {
+            accent-color: #8C6239;
+            transform: scale(1.2);
+        }
+        .option-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .pay-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            background: #F3C64F;
+            color: #2C221E;
+            border: 1px solid #DFAF37;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pay-btn:hover {
+            background: #DFAF37;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="payment-box">
+        <h2>Select Payment Method</h2>
+        <p style="color: #9ca3af; font-size: 14px; margin: 0;">Complete your payment to generate your CineBook e-ticket.</p>
+
+        {% if booking %}
+        <div class="summary">
+            <div><strong>{{ booking.movie }}</strong></div>
+            <div>Date & Time: {{ booking.date }} at {{ booking.showtime }}</div>
+            <div>Seats: {{ booking.seat }}</div>
+            <div style="margin-top: 6px;">Amount Payable: <strong>₹{{ total_amount }}</strong></div>
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="option">
+                <input type="radio" name="payment_method" value="Credit / Debit Card" checked required>
+                <span class="option-title">Credit / Debit Card</span>
+            </label>
+
+            <label class="option">
+                <input type="radio" name="payment_method" value="UPI" required>
+                <span class="option-title">UPI</span>
+            </label>
+
+            <label class="option">
+                <input type="radio" name="payment_method" value="BHIM" required>
+                <span class="option-title">BHIM</span>
+            </label>
+
+            <button type="submit" class="pay-btn">Pay ₹{{ total_amount }} & Get Ticket</button>
+        </form>
+    </div>
+
+</body>
+</html>

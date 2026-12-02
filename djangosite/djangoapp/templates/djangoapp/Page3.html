@@ -1,0 +1,560 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - Book Tickets</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=5">
+    <style>
+        /* Form Layout & Fieldsets (Linen White & Caramel Butter) */
+        .booking-section {
+            background-color: #FFFDF9;
+            border: 1px solid #E6DEC8;
+            border-radius: 14px;
+            padding: 28px 32px;
+            box-shadow: 0 6px 18px rgba(44, 34, 30, 0.05);
+        }
+        .intro-text {
+            color: #756358;
+            margin-bottom: 18px;
+        }
+        .session-demo-box {
+            background-color: #EFE5D4;
+            border: 1px solid #E6DEC8;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            color: #2C221E;
+        }
+        .booking-form fieldset {
+            border: 1px solid #E6DEC8;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 22px;
+            background-color: #FAF6F0;
+        }
+        .booking-form legend {
+            font-weight: 700;
+            color: #8C6239;
+            padding: 0 10px;
+            font-size: 1.05rem;
+        }
+        .booking-form label {
+            display: block;
+            font-weight: 600;
+            color: #2C221E;
+            margin: 12px 0 6px 0;
+        }
+        .booking-form input[type="text"],
+        .booking-form input[type="email"],
+        .booking-form input[type="tel"],
+        .booking-form input[type="date"],
+        .booking-form input[type="number"],
+        .booking-form input[type="file"],
+        .booking-form select,
+        .booking-form textarea {
+            width: 100%;
+            max-width: 480px;
+            display: block;
+        }
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .checkbox-option label {
+            margin: 0;
+            font-weight: 500;
+        }
+        .form-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* BookMyShow Style Seat Selection Layout (Warm Cinema Theme) */
+        .theater-box {
+            background-color: #FFFDF9;
+            color: #2C221E;
+            border: 1.5px solid #E6DEC8;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 18px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: auto;
+        }
+        .screen {
+            background: linear-gradient(to bottom, #F3C64F, #EFE5D4);
+            color: #2C221E;
+            border: 1px solid #DFAF37;
+            width: 80%;
+            max-width: 380px;
+            height: 36px;
+            margin: 10px 0 32px 0;
+            border-radius: 6px;
+            box-shadow: 0 10px 20px rgba(243, 198, 79, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 3px;
+        }
+        .seat-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .row-label {
+            width: 24px;
+            font-weight: 700;
+            color: #8C6239;
+            font-size: 13px;
+        }
+        .seat {
+            width: 26px;
+            height: 26px;
+            margin: 3px;
+            border: 1.5px solid #8C6239;
+            border-radius: 6px 6px 2px 2px;
+            background-color: #FFFFFF;
+            color: #2C221E;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .seat:hover:not(.occupied) {
+            background-color: #EFE5D4;
+        }
+        .seat.selected {
+            background-color: #F3C64F;
+            border-color: #2C221E;
+            color: #2C221E;
+        }
+        .seat.occupied {
+            background-color: #E5DDD0;
+            border-color: #C7B9A5;
+            color: #9A8C7D;
+            cursor: not-allowed;
+        }
+        /* Center aisle walkway after 7th seat (splits 14 seats into 7 + 7) */
+        .seat:nth-of-type(8) {
+            margin-right: 26px;
+        }
+        .section-title-bar {
+            width: 100%;
+            text-align: center;
+            color: #8C6239;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #E6DEC8;
+            padding-bottom: 4px;
+            margin: 14px 0 8px 0;
+        }
+        .seat-legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2C221E;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+        .seat-summary {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #2C221E;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="brand-wrap">
+            <span class="logo-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                </svg>
+            </span>
+            <h1 class="logo">CineBook</h1>
+        </div>
+        <p class="tagline">Book Your Movie Tickets</p>
+
+        <nav class="navbar">
+            <a class="nav-link" href="{% url 'user_dashboard' %}">User Details</a>
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/Page2/">Movies</a>
+            <a class="nav-link active" href="/Page3/">Book Tickets</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="booking-section">
+            <h2 class="section-title">Ticket Booking Form</h2>
+            <p class="intro-text">
+                Select up to 10 seats from the screen layout and enter your details.
+            </p>
+
+            <!-- SESSION & COOKIE DEMO PANEL -->
+            <div class="session-demo-box">
+                <p style="margin: 0 0 8px 0;">
+                    <strong>Welcome back (Session):</strong> {{ session_name }}
+                    {% if selected_movie %} | <strong>Last Selected Movie:</strong> {{ selected_movie }}{% endif %}
+                </p>
+                <p style="margin: 0 0 12px 0;">
+                    <strong>Saved Preferred Seat Tier (Cookie):</strong> <span style="color: #8C6239; font-weight: bold;">{{ preferred_tier }}</span>
+                </p>
+
+                <form method="POST" action="{% url 'Page3' %}" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    {% csrf_token %}
+                    <label for="preferred_tier" style="margin: 0;">Set Preferred Tier Cookie:</label>
+                    <select id="preferred_tier" name="preferred_tier" style="padding: 6px 10px; border-radius: 6px;">
+                        <option value="Gold" {% if preferred_tier == "Gold" %}selected{% endif %}>Gold (Rs. 150)</option>
+                        <option value="Diamond" {% if preferred_tier == "Diamond" %}selected{% endif %}>Diamond (Rs. 220)</option>
+                        <option value="Platinum" {% if preferred_tier == "Platinum" %}selected{% endif %}>Platinum (Rs. 300)</option>
+                    </select>
+                    <button type="submit" class="button" style="padding: 6px 14px; font-size: 13px; margin-top: 0;">Save Preference</button>
+                    <a href="{% url 'clear_preferences' %}" class="button reset-button" style="padding: 6px 14px; font-size: 13px; margin-top: 0; text-decoration: none;">Reset Session & Cookie</a>
+                </form>
+            </div>
+
+            {% if error %}
+                <p style="color: #b91c1c; font-weight: bold; margin-bottom: 12px;">{{ error }}</p>
+            {% endif %}
+
+            <form class="booking-form" action="{% url 'AddBooking' %}" method="POST" enctype="multipart/form-data" onsubmit="return validateSeats()">
+                {% csrf_token %}
+                <fieldset>
+                    <legend>Personal Details</legend>
+
+                    <label for="customer-name">Full Name:</label>
+                    <input type="text" id="customer-name"
+                           name="customer-name" value="{{ session_name }}" required>
+
+                    <label for="email">Email Address:</label>
+                    <input type="email" id="email"
+                           name="email" value="{{ user.email }}" required>
+
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone"
+                           name="phone" value="{{user_phone|default:''}}"
+                           placeholder="Enter your 10-digit phone number"
+                           required>
+
+                    <label for="id_card">Upload Recent Photo (JPEG, JPG, PNG only, max 2MB):</label>
+                    <input type="file" id="id_card" name="id_card" accept=".jpg,.jpeg,.png" required>
+                    <div id="id-card-action" style="margin-top: 10px;"></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Movie & Seat Selection</legend>
+
+                    <label for="movie">Select Movie:</label>
+                    <select id="movie" name="movie" required onchange="filterShowtimesAndSeats()">
+                        <option value="">-- Choose a Movie --</option>
+                        {% for m in movies %}
+                            <option value="{{ m.title }}" {% if selected_movie == m.title %}selected{% endif %}>
+                                {{ m.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="date">Select Date:</label>
+                    <input type="date" id="date" name="date" min="" max="" onchange="reloadSeats()" onclick="this.showPicker()" style="color-scheme: light;" required>
+
+                    <label for="showtime">Select Showtime:</label>
+                    <select id="showtime" name="showtime" onchange="reloadSeats()" required>
+                        <option value="">-- Choose Showtime --</option>
+                        {% for st in showtimes %}
+                            <option value="{{ st.show_time|time:'h:i A' }}" data-movie="{{ st.movie.title }}">
+                                {{ st.movie.title }} — {{ st.screen_name }} ({{ st.show_time|time:'h:i A' }})
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- BOOKMYSHOW STYLE SEAT PICKER -->
+                    <div class="theater-box">
+                        <div class="seat-legend">
+                            <div class="legend-item"><div class="legend-box" style="border: 1.5px solid #8C6239; background: #FFFFFF;"></div> Available</div>
+                            <div class="legend-item"><div class="legend-box" style="background: #F3C64F; border: 1.5px solid #2C221E;"></div> Selected</div>
+                            <div class="legend-item"><div class="legend-box" style="background: #E5DDD0; border: 1.5px solid #C7B9A5;"></div> Sold</div>
+                        </div>
+
+                        <div class="screen">SCREEN THIS WAY</div>
+
+                        <div id="seat-grid"></div>
+
+                        <div class="seat-summary">
+                            <p>Selected Seats: <strong id="display-seats">None</strong> (<span id="display-count">0</span>/10 max)</p>
+                        </div>
+                    </div>
+
+                    <!-- Auto-filled fields submitted to AddBooking -->
+                    <label for="tickets">Number of Tickets:</label>
+                    <input type="number" id="tickets" name="tickets" min="1" max="10" readonly required>
+
+                    <label for="seat">Selected Seat Numbers:</label>
+                    <input type="text" id="seat" name="seat" placeholder="Click seats above" readonly required>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Additional Information</legend>
+
+                    <label for="requests">Special Requests:</label>
+                    <textarea id="requests" name="requests"
+                              rows="4"
+                              placeholder="Enter any special requests here"></textarea>
+
+                    <section class="checkbox-option">
+                        <input type="checkbox" id="terms" name="terms"
+                               value="accepted" required>
+                        <label for="terms">
+                            I confirm that the details entered are correct.
+                        </label>
+                    </section>
+                </fieldset>
+
+                <section class="form-buttons">
+                    <button class="button" type="submit">Submit Booking</button>
+                    <button class="button reset-button" type="reset" onclick="resetSeats()">Clear Form</button>
+                </section>
+
+            </form>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 CineBook. All rights reserved.</p>
+        <p>Email: support@cinebook.com</p>
+    </footer>
+
+    <script>
+        let occupiedSeats = [];
+
+        // 3 Theater Sections (9 rows x 14 seats = 126 total seats)
+        const sections = [
+            { name: "Gold - Rs. 200",     rows: ['A', 'B', 'C'] },
+            { name: "Diamond - Rs. 350",  rows: ['D', 'E', 'F'] },
+            { name: "Platinum - Rs. 500", rows: ['G', 'H', 'I'] }
+        ];
+        const seatsPerRow = 14;
+        let selectedSeats = [];
+
+        const seatGrid = document.getElementById('seat-grid');
+
+        // Draw or redraw the seat grid dynamically
+        function renderSeatGrid() {
+            seatGrid.innerHTML = '';
+
+            sections.forEach(section => {
+                const header = document.createElement('div');
+                header.className = 'section-title-bar';
+                header.innerText = section.name;
+                seatGrid.appendChild(header);
+
+                section.rows.forEach(rowLetter => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'seat-row';
+
+                    const label = document.createElement('div');
+                    label.className = 'row-label';
+                    label.innerText = rowLetter;
+                    rowDiv.appendChild(label);
+
+                    for (let num = 1; num <= seatsPerRow; num++) {
+                        const seatCode = rowLetter + num;
+                        const seatDiv = document.createElement('div');
+                        seatDiv.className = 'seat';
+                        seatDiv.innerText = num;
+
+                        if (occupiedSeats.includes(seatCode)) {
+                            seatDiv.classList.add('occupied');
+                            seatDiv.title = "Already Booked";
+                        } else {
+                            seatDiv.addEventListener('click', () => toggleSeat(seatDiv, seatCode));
+                        }
+
+                        rowDiv.appendChild(seatDiv);
+                    }
+                    seatGrid.appendChild(rowDiv);
+                });
+            });
+        }
+
+        function toggleSeat(seatElement, seatCode) {
+            if (seatElement.classList.contains('selected')) {
+                seatElement.classList.remove('selected');
+                selectedSeats = selectedSeats.filter(s => s !== seatCode);
+            } else {
+                if (selectedSeats.length >= 10) {
+                    alert("Maximum of 10 seats only can be selected per booking!");
+                    return;
+                }
+                seatElement.classList.add('selected');
+                selectedSeats.push(seatCode);
+            }
+            updateFields();
+        }
+
+        function updateFields() {
+            document.getElementById('display-count').innerText = selectedSeats.length;
+            document.getElementById('display-seats').innerText = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None';
+            document.getElementById('tickets').value = selectedSeats.length > 0 ? selectedSeats.length : '';
+            document.getElementById('seat').value = selectedSeats.join(', ');
+        }
+
+        function resetSeats() {
+            selectedSeats = [];
+            document.querySelectorAll('.seat.selected').forEach(el => el.classList.remove('selected'));
+            updateFields();
+            document.getElementById('id-card-action').innerHTML = '';
+        }
+
+        function validateSeats() {
+            if (selectedSeats.length === 0) {
+                alert("Please select at least 1 seat before submitting!");
+                return false;
+            }
+            return true;
+        }
+
+        // 1. Show only showtimes for the selected movie, then reload seats
+        function filterShowtimesAndSeats() {
+            const selectedMovie = document.getElementById('movie').value;
+            const showtimeSelect = document.getElementById('showtime');
+
+            Array.from(showtimeSelect.options).forEach(opt => {
+                if (!opt.value) return;
+                const matches = !selectedMovie || opt.dataset.movie === selectedMovie;
+                opt.hidden = !matches;
+                if (!matches && opt.selected) {
+                    showtimeSelect.value = '';
+                }
+            });
+
+            reloadSeats();
+        }
+
+        // 2. Fetch booked seats ONLY when Movie + Date + Showtime are all selected
+        function reloadSeats() {
+            const movieName = document.getElementById('movie').value.trim();
+            const dateVal = document.getElementById('date').value.trim();
+            const showtimeVal = document.getElementById('showtime').value.trim();
+
+            occupiedSeats = [];
+            selectedSeats = [];
+            updateFields();
+
+            if (!movieName || !dateVal || !showtimeVal) {
+                renderSeatGrid();
+                return;
+            }
+
+            const url = "{% url 'get_booked_seats' %}?movie=" + encodeURIComponent(movieName)
+                      + "&date=" + encodeURIComponent(dateVal)
+                      + "&showtime=" + encodeURIComponent(showtimeVal);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    occupiedSeats = Array.isArray(data.booked_seats) ? data.booked_seats : [];
+                    selectedSeats = [];
+                    updateFields();
+                    renderSeatGrid();
+                })
+                .catch(error => {
+                    console.error('Error fetching seats:', error);
+                    renderSeatGrid();
+                });
+        }
+
+        function formatLocalDate(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function setBookingDateBounds() {
+            const dateInput = document.getElementById('date');
+            if (!dateInput) return;
+
+            const today = new Date();
+            const maxDate = new Date(today);
+            maxDate.setMonth(maxDate.getMonth() + 1);
+
+            if (maxDate.getDate() !== today.getDate()) {
+                maxDate.setDate(0);
+            }
+
+            dateInput.min = formatLocalDate(today);
+            dateInput.max = formatLocalDate(maxDate);
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            setBookingDateBounds();
+            filterShowtimesAndSeats();
+        });
+
+        // Show View (for PDF) or Download (for Image) immediately after choosing a file
+        document.getElementById('id_card').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            const actionContainer = document.getElementById('id-card-action');
+            actionContainer.innerHTML = '';
+
+            if (!file) return;
+
+            const fileUrl = URL.createObjectURL(file);
+            const fileName = file.name.toLowerCase();
+            const link = document.createElement('a');
+            link.href = fileUrl;
+            link.style.display = 'inline-block';
+            link.style.padding = '6px 14px';
+            link.style.borderRadius = '6px';
+            link.style.textDecoration = 'none';
+            link.style.fontWeight = 'bold';
+            link.style.fontSize = '13px';
+
+            if (fileName.endsWith('.pdf')) {
+                link.target = '_blank';
+                link.innerText = 'View Uploaded PDF';
+                link.style.backgroundColor = '#8C6239';
+                link.style.color = '#ffffff';
+            } else {
+                link.download = file.name;
+                link.innerText = 'Download Uploaded Image';
+                link.style.backgroundColor = '#F3C64F';
+                link.style.color = '#2C221E';
+                link.style.border = '1px solid #DFAF37';
+            }
+
+            actionContainer.appendChild(link);
+        });
+    </script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

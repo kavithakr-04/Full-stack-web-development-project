@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - User Details</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=4">
+    <style>
+        .dash-card {
+            overflow-x: auto;
+            margin-bottom: 28px;
+        }
+        .dash-card h3 {
+            margin-top: 22px;
+            margin-bottom: 12px;
+        }
+        .dash-select {
+            max-width: 210px;
+        }
+        .table-btn {
+            padding: 8px 14px;
+            margin-top: 0;
+            font-size: 14px;
+        }
+        a.button.no-arrow::before,
+        a.button.no-arrow::after {
+            content: none !important;
+            display: none !important;
+        }
+        .showtime-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .showtime-table th,
+        .showtime-table td {
+            border: 1px solid #D6C9B1;
+            padding: 10px 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .profile-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+        }
+        .profile-form label {
+            font-weight: 600;
+        }
+        .profile-form input {
+            padding: 8px 12px;
+            border: 1px solid #D6C9B1;
+            border-radius: 6px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand-wrap">
+            <span class="logo-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                </svg>
+            </span>
+            <h1 class="logo">CineBook</h1>
+        </div>
+        <p class="tagline">Your Movie. Your Seat. Your Show.</p>
+
+        <nav class="navbar">
+            <a class="nav-link active" href="{% url 'user_dashboard' %}">User Details</a>
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/Page2/">Movies</a>
+            <a class="nav-link" href="/Page3/">Book Tickets</a>
+        </nav>
+
+        {% if user.is_authenticated %}
+            <span class="nav-link">Welcome, {{ user.username }}</span>
+            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a class="nav-link" href="{% url 'signup' %}">Signup</a>
+            <a class="nav-link" href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </header>
+
+    <main class="container">
+        <!-- TABLE 1: MY TICKET RESERVATIONS (FULL CRUD) -->
+        <section class="dash-card">
+            <h2>1. My Ticket Reservations (Create / View / Update / Cancel)</h2>
+            <a href="{% url 'Page3' %}" class="button no-arrow" style="margin-top: 0; margin-bottom: 15px;">+ Book New Tickets</a>
+            <table class="showtime-table">
+                <thead>
+                    <tr>
+                        <th>Reservation ID</th>
+                        <th>Movie</th>
+                        <th>Current Showtime</th>
+                        <th>Seats</th>
+                        <th>Total (₹)</th>
+                        <th>Status</th>
+                        <th>Update Showtime</th>
+                        <th>Cancel</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservations %}
+                    <tr>
+                        <td>{{ r.reservation_code }}</td>
+                        <td>{{ r.showtime.movie.title }}</td>
+                        <td>{{ r.showtime.screen_name }} — {{ r.booked_show_date|date:"M. j, Y"|default:"—" }} ({{ r.showtime.show_time }})</td>
+                        <td>{% for rs in r.reserved_seats.all %}{{ rs.seat.row_label }}{{ rs.seat.seat_number }} {% endfor %}</td>
+                        <td>{{ r.total_amount }}</td>
+                        <td>{{ r.booking_status }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'user_update_reservation' r.id %}" style="display:flex; gap:6px; justify-content:center; align-items:center;">
+                                {% csrf_token %}
+                                <select name="showtime_id" class="dash-select">
+                                    {% for sh in showtimes %}
+                                        {% if sh.movie.id == r.showtime.movie.id %}
+                                        <option value="{{ sh.id }}" {% if sh.id == r.showtime.id %}selected{% endif %}>
+                                            {{ sh.screen_name }} ({{ sh.show_date }} {{ sh.show_time }})
+                                        </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="button table-btn">Update</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form method="POST" action="{% url 'user_cancel_reservation' r.id %}" onsubmit="return confirm('Cancel Reservation {{ r.reservation_code }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="button table-btn">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">No reservations found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- TABLE 2: MY CUSTOMER PROFILE (VIEW / UPDATE / RESET) -->
+        <section class="dash-card">
+            <h2>2. My Customer Profile (View / Update / Reset)</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <p style="font-weight: 600; margin-bottom: 10px;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <table class="showtime-table">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Profile ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Role</th>
+                        <th>Manage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            {% if profile.profile_image %}
+                                <img src="{{ profile.profile_image.url }}" alt="{{ user.username }} photo" style="width: 56px; height: 56px; object-fit: cover; border-radius: 50%; border: 1px solid #D6C9B1;">
+                            {% else %}
+                                <span style="font-size: 13px; opacity: 0.75;">No Photo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ profile.profile_code }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email|default:"—" }}</td>
+                        <td>{{ display_phone|default:"—" }}</td>
+                        <td>{{ profile.role }}</td>
+                        <td>
+                            <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
+                                {% if profile.profile_image %}
+                                <form method="POST" action="{% url 'user_dashboard' %}" onsubmit="return confirm('Remove your profile photo?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="remove_image">
+                                    <button type="submit" class="button table-btn">Remove Photo</button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="{% url 'user_dashboard' %}" onsubmit="return confirm('Reset your email and phone number?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reset_profile">
+                                    <button type="submit" class="button table-btn">Reset Info</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Update Profile Details</h3>
+            <form method="POST" action="{% url 'user_dashboard' %}" enctype="multipart/form-data" class="profile-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" value="{{ user.email|default:'' }}" placeholder="Enter email">
+
+                <label for="phone">Phone:</label>
+                <input type="tel" id="phone" name="phone" value="{{ display_phone }}" placeholder="Enter phone number">
+
+                <label for="profile_image">Profile Photo (JPG/PNG, max 2 MB):</label>
+                <input type="file" id="profile_image" name="profile_image" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+                <button type="submit" class="button table-btn">Save Changes</button>
+            </form>
+        </section>

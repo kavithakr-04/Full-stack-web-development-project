@@ -1,0 +1,6 @@
+djangoproject/
+djanoproject/
+__pycache__/
+*.py[cod]
+*.sqbpro
+db_backup.sqlite3

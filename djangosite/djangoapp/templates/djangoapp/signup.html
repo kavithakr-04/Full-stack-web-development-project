@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - Signup</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=4">
+    <style>
+        .auth-wrapper {
+            min-height: calc(100vh - 180px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+        .auth-card {
+            background-color: #FFFDF9;
+            border: 1px solid #E6DEC8;
+            border-radius: 16px;
+            padding: 32px 36px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 10px 26px rgba(44, 34, 30, 0.08);
+        }
+        .auth-card h2 {
+            margin-bottom: 6px;
+        }
+        .auth-subtitle {
+            color: #756358;
+            font-size: 0.92rem;
+            margin-bottom: 20px;
+        }
+        .auth-form p {
+            margin-bottom: 14px;
+        }
+        .auth-form label {
+            display: block;
+            font-weight: 600;
+            color: #2C221E;
+            margin-bottom: 5px;
+            font-size: 0.92rem;
+        }
+        .auth-form input[type="text"],
+        .auth-form input[type="email"],
+        .auth-form input[type="password"] {
+            width: 100%;
+            display: block;
+        }
+        .auth-form .helptext,
+        .auth-form ul {
+            display: block;
+            font-size: 0.8rem;
+            color: #756358;
+            margin-top: 5px;
+            padding-left: 18px;
+        }
+        .auth-form .errorlist {
+            color: #b91c1c;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            list-style: none;
+            padding-left: 0;
+        }
+        .auth-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            font-size: 1rem;
+        }
+        .auth-footer {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #E6DEC8;
+            text-align: center;
+            font-size: 0.92rem;
+            color: #756358;
+        }
+        .auth-footer a {
+            color: #8C6239;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand-wrap">
+            <span class="logo-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                </svg>
+            </span>
+            <h1 class="logo">CineBook</h1>
+        </div>
+        <p class="tagline">Your Movie. Your Seat. Your Show.</p>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <h2>Create an Account</h2>
+            <p class="auth-subtitle">Join CineBook to book seats and manage your tickets.</p>
+
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="button auth-btn">Sign Up</button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="{% url 'login' %}">Login here</a>
+            </p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 CineBook. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Movie - CineBook Admin</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f9; color: #222; }
+        h1 { color: #1a237e; }
+        .card { max-width: 520px; background: #fff; padding: 22px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        button { background: #1a237e; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        .cancel { margin-left: 12px; color: #1a237e; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h1>Edit Movie: {{ movie.title }}</h1>
+    <div class="card">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Update Movie</button>
+            <a href="{% url 'manage_catalog' %}" class="cancel">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

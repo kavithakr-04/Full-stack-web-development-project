@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - Login</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=4">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #FAF6F0;
+        }
+        .login-card {
+            background-color: #FFFDF9;
+            border: 1px solid #E6DEC8;
+            border-radius: 16px;
+            padding: 36px 38px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 12px 28px rgba(44, 34, 30, 0.08);
+            text-align: center;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .login-header h2 {
+            font-size: 1.4rem;
+            margin: 12px 0 4px 0;
+        }
+        .login-subtitle {
+            color: #756358;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2C221E;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+        .form-group input {
+            width: 88%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #E6DEC8;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+        .error-box {
+            background-color: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FCA5A5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .login-btn {
+            width: 88%;
+            padding: 12px;
+            font-size: 1rem;
+            margin-top: 6px;
+        }
+        .register-link {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #E6DEC8;
+            text-align: center;
+            font-size: 0.93rem;
+            color: #756358;
+        }
+        .register-link a {
+            color: #8C6239;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <div class="brand-wrap">
+                <span class="logo-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                    </svg>
+                </span>
+                <h1 class="logo">CineBook</h1>
+            </div>
+            <div>
+                <h2>Login to Your Account</h2>
+                <p class="login-subtitle">Welcome Back to CineBook!</p>
+            </div>
+        </div>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username">Username:</label>
+                <input type="text" id="id_username" name="username" placeholder="Enter your username" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">Password:</label>
+                <input type="password" id="id_password" name="password" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="button login-btn">Login</button>
+        </form>
+
+        <p class="register-link">
+            Don't have an account? <a href="{% url 'signup' %}">Sign Up</a>
+        </p>
+    </div>
+
+</body>
+</html>

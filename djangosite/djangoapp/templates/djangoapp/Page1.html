@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - Home</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=4">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="brand-wrap">
+    <span class="logo-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+            <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+        </svg>
+    </span>
+    <h1 class="logo">CineBook</h1>
+</div>
+        <p class="tagline">Your Movie. Your Seat. Your Show.</p>
+
+        <nav class="navbar">
+            <a class="nav-link" href="{% url 'user_dashboard' %}">User Details</a>
+            <a class="nav-link active" href="/">Home</a>
+            <a class="nav-link" href="/Page2/">Movies</a>
+            <a class="nav-link" href="/Page3/">Book Tickets</a>
+        </nav>
+
+            {% if user.is_authenticated %}
+                <span class="nav-link">Welcome, {{ user.username }}</span>
+                <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+            {% else %}
+                <a class="nav-link" href="{% url 'signup' %}">Signup</a>
+                <a class="nav-link" href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <h2>Welcome to CineBook</h2>
+            <p>
+                Discover your favourite movies, explore show timings,
+                and plan your next cinema experience with CineBook.
+            </p>
+            <a class="button" href="{% url 'Page2' %}">Explore Movies</a>
+        </section>
+
+<section class="movie-section">
+    <h2 class="section-title">Featured Movies</h2>
+
+    <form method="GET" action="{% url 'Page1' %}" style="margin-bottom: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <input 
+            type="text" 
+            name="q" 
+            value="{{ query }}" 
+            placeholder="Search movies by title..." 
+            style="padding: 10px 14px; width: 280px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff;"
+        >
+        <button type="submit" class="button" style="border: none; cursor: pointer;">Search</button>
+        {% if query %}
+            <a class="button" href="{% url 'Page1' %}" style="background: #555;">Clear</a>
+        {% endif %}
+    </form>
+
+    {% for movie in movies %}
+    <article class="movie-card">
+        <a href="{% url 'Page3' %}?movie={{ movie.title|urlencode }}" style="text-decoration: none; color: inherit;">
+            <figure>
+                {% if movie.poster %}
+                    <img class="movie-poster" src="{{ movie.poster.url }}" alt="{{ movie.title }} movie poster">
+                {% elif movie.poster_path %}
+                    <img class="movie-poster" src="{% static movie.poster_path %}" alt="{{ movie.title }} movie poster">
+                {% else %}
+                    <img class="movie-poster" src="{% static 'images/Images/movie1.png' %}" alt="{{ movie.title }} movie poster">
+                {% endif %}
+                <figcaption>{{ movie.title }}</figcaption>
+            </figure>
+            <h3>{{ movie.title }}</h3>
+        </a>
+
+        <p>Genre: {{ movie.genre }}</p>
+        <p>Language: {{ movie.language }}</p>
+        <p>Duration: {{ movie.duration_mins }} mins</p>
+        <a class="button" href="{% url 'Page3' %}?movie={{ movie.title|urlencode }}">Book Tickets</a>
+    </article>
+    {% empty %}
+        {% if query %}
+            <p>No active movies found matching "{{ query }}".</p>
+        {% else %}
+            <p>No movies currently available.</p>
+        {% endif %}
+    {% endfor %}
+</section>
+
+        <aside class="offer-box">
+            <h2>Special Offer</h2>
+            <p>Enjoy a memorable movie experience with friends and family!</p>
+            <p>Visit our Movies page to explore the available shows.</p>
+        </aside>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 CineBook. All rights reserved.</p>
+        <p>Email: support@cinebook.com</p>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

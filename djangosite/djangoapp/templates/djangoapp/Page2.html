@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - Movies & Showtimes</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=4">
+    <style>
+        .schedule-section .section-title,
+        .schedule-section .intro-text {
+            text-align: center;
+        }
+        .schedule-section .intro-text {
+            margin: 0 auto 24px auto;
+        }
+        .offer-box ul {
+            list-style-position: inside;
+            padding-left: 0;
+        }
+        .movie-group-cell {
+            font-weight: 700;
+            vertical-align: middle;
+            background-color: #FAF6EE;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="brand-wrap">
+            <span class="logo-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                </svg>
+            </span>
+            <h1 class="logo">CineBook</h1>
+        </div>
+        <p class="tagline">Explore Movies and Showtimes</p>
+
+        <nav class="navbar">
+            <a class="nav-link" href="{% url 'user_dashboard' %}">User Details</a>
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link active" href="/Page2/">Movies</a>
+            <a class="nav-link" href="/Page3/">Book Tickets</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="schedule-section">
+            <h2 class="section-title">Showtimes and Ticket Prices</h2>
+            <p class="intro-text">
+                Choose a movie and explore its show timings.
+            </p>
+
+            <table class="showtime-table">
+                <caption>Live Movie Show Schedule</caption>
+
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Screen</th>
+                        <th>Show Time</th>
+                        <th>Ticket Price</th>
+                        <th>Booking</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for movie in movies %}
+                        {% with movie_shows=movie.showtimes.all %}
+                            {% if movie_shows %}
+                                {% for st in movie_shows %}
+                                <tr>
+                                    {% if forloop.first %}
+                                    <td class="movie-group-cell" rowspan="{{ movie_shows|length }}">
+                                        {{ movie.title }}
+                                    </td>
+                                    {% endif %}
+                                    <td>{{ st.screen_name }}</td>
+                                    <td>{{ st.show_time }}</td>
+                                    <td>Rs. 200 – 500</td>
+                                    <td><a href="{% url 'Page3' %}?movie={{ movie.title|urlencode }}">Book Now</a></td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td class="movie-group-cell">{{ movie.title }}</td>
+                                    <td colspan="3">Showtimes coming soon</td>
+                                    <td><a href="{% url 'Page3' %}?movie={{ movie.title|urlencode }}">Book Now</a></td>
+                                </tr>
+                            {% endif %}
+                        {% endwith %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No movies scheduled yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        
+        <aside class="offer-box">
+            <h2>Booking Information</h2>
+            <ul>
+                <li>Select your preferred movie.</li>
+                <li>Check the showtime and ticket price.</li>
+                <li>Proceed to the booking form.</li>
+            </ul>
+
+            <a class="button" href="{% url 'Page3' %}">Continue to Booking</a>
+        </aside>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 CineBook. All rights reserved.</p>
+        <p>Email: support@cinebook.com</p>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

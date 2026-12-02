@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {% load static %}
+<link rel="stylesheet" href="{% static 'djangoapp/style.css' %}?v=4">
+    <title>Update Booking</title>
+</head>
+<body>
+
+<h2>Update Booking Details</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    Customer Name:
+    <input type="text" name="customer-name"
+           value="{{ book.customer_name }}"><br><br>
+
+    Email:
+    <input type="email" name="email"
+           value="{{ book.email }}"><br><br>
+
+    Phone:
+    <input type="text" name="phone"
+           value="{{ book.phone }}"><br><br>
+
+    Movie:
+    <input type="text" name="movie"
+           value="{{ book.movie }}"><br><br>
+
+    Date:
+    <input type="date" name="date"
+           value="{{ book.date|date:'Y-m-d' }}"><br><br>
+
+    Showtime:
+    <input type="text" name="showtime"
+           value="{{ book.showtime }}"><br><br>
+
+    Tickets:
+    <input type="number" name="tickets"
+           value="{{ book.tickets }}"><br><br>
+
+    Seat:
+    <input type="text" name="seat"
+           value="{{ book.seat }}"><br><br>
+
+    Requests:
+    <textarea name="requests">{{ book.requests }}</textarea><br><br>
+
+    Terms:
+    <input type="checkbox" name="terms" value="terms"
+           {% if book.terms %}checked{% endif %}>
+
+    <br><br>
+
+    <button type="submit">Save Changes</button>
+
+</form>
+
+</body>
+</html>

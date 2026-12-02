@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CineBook - Admin Dashboard</title>
+</head>
+<body>
+
+    <h1>Welcome Admin!</h1>
+    <h2>CineBook Admin Dashboard</h2>
+
+    <p>You have administrator access.</p>
+
+    <a href="{% url 'readbooking' %}">View All Bookings</a>
+
+    <br><br>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>
